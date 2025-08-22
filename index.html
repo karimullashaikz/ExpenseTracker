@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bachelor Expense Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #3498db;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        label {
+            font-weight: 500;
+            color: #34495e;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        fieldset {
+            border: 1px solid #ddd;
+            padding: 1rem;
+            border-radius: 5px;
+        }
+
+        legend {
+            font-weight: 500;
+            color: #34495e;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.5rem;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            margin-top: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        #expense-list, #summary {
+            margin-top: 2rem;
+        }
+
+        .expense-item, .summary-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .expense-item h3, .summary-item h3 {
+            color: #33363a;
+            font-size: 1.2rem;
+        }
+
+        .owes-list {
+            margin-top: 0.5rem;
+            padding-left: 1rem;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 1rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Bachelor Expense Tracker</h1>
+        <nav>
+            <ul>
+                <li><a href="#expense-form">Today Expenses</a></li>
+                <li><a href="#summary">Summary</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <h2>Today's Expenses</h2>
+            <p>Track and manage your daily expenses with ease.</p>
+
+            <form id="expense-form">
+                <div>
+                    <label for="date">Date of Purchase:</label>
+                    <input type="date" id="date" name="date" required>
+                    <div class="error" id="date-error"></div>
+                </div>
+
+                <div>
+                    <label for="buyer">Buyer:</label>
+                    <select id="buyer" name="buyer" required>
+                        <option value="" disabled selected>Select buyer</option>
+                        <option value="Karim">Karim</option>
+                        <option value="Ram">Ram</option>
+                        <option value="Bubbin">Bubbin</option>
+                    </select>
+                    <div class="error" id="buyer-error"></div>
+                </div>
+
+                <div>
+                    <label for="amount">Amount (₹):</label>
+                    <input type="number" id="amount" name="amount" step="0.01" placeholder="0.00" required min="0.01">
+                    <div class="error" id="amount-error"></div>
+                </div>
+
+                <div>
+                    <label for="description">Item Description:</label>
+                    <textarea id="description" name="description" placeholder="E.g. Groceries, Snacks" required></textarea>
+                    <div class="error" id="description-error"></div>
+                </div>
+
+                <fieldset>
+                    <legend>Who was present today? (Buyer will be auto-included)</legend>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="present" value="Karim"> Karim</label>
+                        <label><input type="checkbox" name="present" value="Ram"> Ram</label>
+                        <label><input type="checkbox" name="present" value="Bubbin"> Bubbin</label>
+                    </div>
+                    <div class="error" id="present-error"></div>
+                </fieldset>
+
+                <button type="submit">Add Expense</button>
+            </form>
+
+            <div id="expense-list"></div>
+            <div id="summary">
+                <h2>Summary of Amounts Owed</h2>
+            </div>
+        </section>
+    </main>
+
+    <!-- ADD YOUR JAVASCRIPT CODE HERE -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('expense-form');
+            const expenseList = document.getElementById('expense-list');
+            const summary = document.getElementById('summary');
+            
+            const API_BASE = 'http://localhost:8080/api/expenses';
+            
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+
+            // Auto-include buyer in present list
+            const buyerSelect = document.getElementById('buyer');
+            const checkboxes = document.querySelectorAll('input[name="present"]');
+            
+            buyerSelect.addEventListener('change', () => {
+                const buyer = buyerSelect.value;
+                checkboxes.forEach(checkbox => {
+                    if (checkbox.value === buyer) {
+                        checkbox.checked = true;
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.disabled = false;
+                    }
+                });
+            });
+
+            // Load existing expenses and summary
+            loadExpenses();
+            loadSummary();
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearErrors();
+
+                // Get form values
+                const date = document.getElementById('date').value;
+                const buyer = document.getElementById('buyer').value;
+                const amount = parseFloat(document.getElementById('amount').value);
+                const description = document.getElementById('description').value.trim();
+                const present = Array.from(document.querySelectorAll('input[name="present"]:checked')).map(input => input.value);
+
+                // Validation
+                let isValid = true;
+                
+                if (!date) {
+                    showError('date-error', 'Please select a date');
+                    isValid = false;
+                }
+                
+                if (!buyer) {
+                    showError('buyer-error', 'Please select a buyer');
+                    isValid = false;
+                }
+                
+                if (!amount || amount <= 0 || isNaN(amount)) {
+                    showError('amount-error', 'Please enter a valid amount greater than 0');
+                    isValid = false;
+                }
+                
+                if (!description) {
+                    showError('description-error', 'Please enter a description');
+                    isValid = false;
+                }
+                
+                if (present.length === 0) {
+                    showError('present-error', 'Please select at least one person (buyer is auto-included)');
+                    isValid = false;
+                }
+
+                if (!isValid) return;
+
+                // Ensure buyer is in present list
+                if (!present.includes(buyer)) {
+                    present.push(buyer);
+                }
+
+                // Create expense object
+                const expense = {
+                    date,
+                    buyer,
+                    amount,
+                    description,
+                    participants: present
+                };
+
+                try {
+                    const response = await fetch(API_BASE, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(expense)
+                    });
+                    
+                    if (response.ok) {
+                        // Reset form but keep today's date
+                        form.reset();
+                        document.getElementById('date').value = today;
+                        checkboxes.forEach(checkbox => {
+                            checkbox.disabled = false;
+                            checkbox.checked = false;
+                        });
+                        
+                        // Reload data
+                        loadExpenses();
+                        loadSummary();
+                    } else {
+                        alert('Error saving expense');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error saving expense');
+                }
+            });
+
+            async function loadExpenses() {
+                try {
+                    const response = await fetch(API_BASE);
+                    const expenses = await response.json();
+                    renderExpenses(expenses);
+                } catch (error) {
+                    console.error('Error loading expenses:', error);
+                    expenseList.innerHTML = '<div class="empty-state">Error loading expenses</div>';
+                }
+            }
+
+            async function loadSummary() {
+                try {
+                    const response = await fetch(`${API_BASE}/owed`);
+                    const owedAmounts = await response.json();
+                    renderSummary(owedAmounts);
+                } catch (error) {
+                    console.error('Error loading summary:', error);
+                    summary.innerHTML = '<div class="empty-state">Error loading summary</div>';
+                }
+            }
+
+            function renderExpenses(expenses) {
+                expenseList.innerHTML = '<h2>Expense History</h2>';
+                
+                if (expenses.length === 0) {
+                    expenseList.innerHTML += '<div class="empty-state">No expenses recorded yet.</div>';
+                    return;
+                }
+                
+                // Sort expenses by date (newest first)
+                const sortedExpenses = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                sortedExpenses.forEach(expense => {
+                    const splitAmount = expense.amount / expense.participants.length;
+                    const owes = expense.participants
+                        .filter(person => person !== expense.buyer)
+                        .map(person => ({
+                            name: person,
+                            amount: splitAmount
+                        }));
+                    
+                    const expenseItem = document.createElement('div');
+                    expenseItem.className = 'expense-item';
+                    expenseItem.innerHTML = `
+                        <h3>${expense.description}</h3>
+                        <p><strong>Date:</strong> ${formatDate(expense.date)}</p>
+                        <p><strong>Buyer:</strong> ${expense.buyer}</p>
+                        <p><strong>Total Amount:</strong> ₹${expense.amount.toFixed(2)}</p>
+                        <p><strong>Present:</strong> ${expense.participants.join(', ')}</p>
+                        <p><strong>Split Amount:</strong> ₹${splitAmount.toFixed(2)} per person</p>
+                        <p><strong>Reimbursements:</strong></p>
+                        <ul class="owes-list">
+                            ${owes.length > 0 
+                                ? owes.map(owe => `<li>${owe.name} owes ${expense.buyer} ₹${owe.amount.toFixed(2)}</li>`).join('')
+                                : `<li>No reimbursements needed (only buyer present)</li>`}
+                        </ul>
+                        <button class="delete-btn" onclick="deleteExpense(${expense.id})">Delete Expense</button>
+                    `;
+                    expenseList.appendChild(expenseItem);
+                });
+            }
+
+            function renderSummary(owedAmounts) {
+                summary.innerHTML = '<h2>Summary of Amounts Owed</h2>';
+                
+                if (owedAmounts.length === 0) {
+                    summary.innerHTML += '<div class="empty-state">No outstanding amounts.</div>';
+                    return;
+                }
+                
+                // Group by debtor
+                const summaryByDebtor = {};
+                owedAmounts.forEach(owe => {
+                    if (!summaryByDebtor[owe.debtor]) {
+                        summaryByDebtor[owe.debtor] = {
+                            debts: [],
+                            total: 0
+                        };
+                    }
+                    summaryByDebtor[owe.debtor].debts.push(owe);
+                    summaryByDebtor[owe.debtor].total += owe.amount;
+                });
+                
+                // Create summary items
+                for (const debtor in summaryByDebtor) {
+                    const summaryItem = document.createElement('div');
+                    summaryItem.className = 'summary-item';
+                    summaryItem.innerHTML = `
+                        <h3>${debtor}'s Debts</h3>
+                        <ul class="owes-list">
+                            ${summaryByDebtor[debtor].debts
+                                .map(owe => `<li>${owe.debtor} owes ${owe.creditor} ₹${owe.amount.toFixed(2)}</li>`)
+                                .join('')}
+                        </ul>
+                        <p><strong>Total Owed by ${debtor}: ₹${summaryByDebtor[debtor].total.toFixed(2)}</strong></p>
+                    `;
+                    summary.appendChild(summaryItem);
+                }
+            }
+
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-IN', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            }
+
+            function showError(elementId, message) {
+                document.getElementById(elementId).textContent = message;
+            }
+
+            function clearErrors() {
+                document.querySelectorAll('.error').forEach(error => error.textContent = '');
+            }
+
+            // Make deleteExpense available globally
+            window.deleteExpense = async (id) => {
+                if (confirm('Are you sure you want to delete this expense?')) {
+                    try {
+                        const response = await fetch(`${API_BASE}/${id}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        if (response.ok) {
+                            loadExpenses();
+                            loadSummary();
+                        } else {
+                            alert('Error deleting expense');
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('Error deleting expense');
+                    }
+                }
+            };
+        });
+    </script>
+</body>
+</html>
